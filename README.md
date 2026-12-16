@@ -28,35 +28,7 @@ Speechmatics and Fish Audio run through **LiveKit Inference**, so there are no s
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Browser["Browser (Streamlit + livekit-client)"]
-        MIC[Microphone]
-        SPK[Speaker]
-        UI[Transcript / booking / latency panels]
-    end
-    subgraph LK["LiveKit room"]
-        A[(audio tracks)]
-        D[(data topic: voice-telemetry)]
-    end
-    subgraph Agent["agent.py (LiveKit worker)"]
-        VAD[Silero VAD]
-        STT[Speechmatics Linden<br/>partials + finals]
-        LLM[OpenRouter LLM]
-        TOOLS[update_reservation<br/>check_availability<br/>confirm_reservation]
-        TTS[Fish Audio TTS]
-        LAT[LatencyTracker]
-    end
-    MIC --> A --> VAD --> STT
-    STT -- final turn --> LLM
-    LLM <--> TOOLS
-    TOOLS <--> STATE[(BookingState + Hotel)]
-    LLM --> TTS --> A --> SPK
-    STT -- partial/final events --> LAT
-    TTS -- agent speaking --> LAT
-    LAT --> D --> UI
-    TOOLS -- booking events --> D
-```
+![Real-time hotel booking voice agent · Architecture and data flow](docs/architecture.svg)
 
 ## Code map
 
@@ -99,7 +71,7 @@ How the pieces fit: `agent.py` is the only file that talks to providers. Everyth
 
    ```bash
    python -m venv .venv && source .venv/bin/activate
-   pip install -r requirements.txt
+   python -m pip install -r requirements.txt
    python agent.py download-files     # fetches the Silero VAD model once
    ```
 
@@ -112,6 +84,7 @@ How the pieces fit: `agent.py` is the only file that talks to providers. Everyth
 4. **Start the UI** (terminal 2), open the page, toggle **Start call** and allow the microphone:
 
    ```bash
+   source .venv/bin/activate
    streamlit run app.py
    ```
 
@@ -121,7 +94,7 @@ How the pieces fit: `agent.py` is the only file that talks to providers. Everyth
 
    ```bash
    python simulate.py     # scripted call with a correction, quote, confirmation and latency summary
-   pytest -q
+   python -m pytest -q
    ```
 
 ### Notes
