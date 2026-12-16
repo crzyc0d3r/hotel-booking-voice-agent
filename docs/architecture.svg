@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1489" height="1408" viewBox="0 0 1489 1408" role="img" aria-labelledby="title description">
+  <title id="title">Real-time hotel booking voice agent · Architecture and data flow</title>
+  <desc id="description">Microphone → audio tracks. audio tracks → Silero VAD. Silero VAD → Speechmatics Linden partials + finals. Speechmatics Linden partials + finals → OpenRouter LLM (final turn). OpenRouter LLM ↔ update_reservation check_availability confirm_reservation. update_reservation check_availability confirm_reservation ↔ BookingState + Hotel. OpenRouter LLM → Fish Audio TTS. Fish Audio TTS → audio tracks. audio tracks → Speaker. Speechmatics Linden partials + finals → LatencyTracker (partial/final events). Fish Audio TTS → LatencyTracker (agent speaking). LatencyTracker → data topic: voice-telemetry. data topic: voice-telemetry → Transcript / booking / latency panels. update_reservation check_availability confirm_reservation → data topic: voice-telemetry (booking events).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-clock" class="glyph"><circle cx="24" cy="24" r="20"/><path d="M24 11v14l9 6"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-loop" class="glyph"><path d="M5 20a19 19 0 0 1 35-7l2 4m0-12v12H30m13 11a19 19 0 0 1-35 7l-2-4m0 12V31h12"/></g>
+    <g id="i-stack" class="glyph"><path d="M3 14 24 4l21 10-21 10ZM3 24l21 10 21-10M3 34l21 10 21-10"/></g>
+    <g id="i-wave" class="glyph"><path d="M4 21v6m7-15v24m7-32v40m7-28v16m7-23v30m7-23v16m6-11v6" stroke-width="4"/></g>
+  </defs>
+  <rect x="1" y="1" width="1487" height="1406" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="8" y="8" width="329" height="1340" rx="17"/>
+    <rect class="panel" x="605" y="332" width="548" height="759.99" rx="17"/>
+    <rect class="panel" x="345" y="170" width="252" height="1050" rx="17"/>
+    <g class="gray"><path d="M317.34,138.05 C337.43,147.08 358.05,157.8 376,170 397.28,184.47 417.87,204.12 434.4,221.79" class="edge-bg"/><path d="M317.34,138.05 C337.43,147.08 358.05,157.8 376,170 397.28,184.47 417.87,204.12 434.4,221.79" class="edge"/><polygon class="arrow" points="436.71,218.97 440.99,229.01 431.39,223.83"/></g>
+    <g class="gray"><path d="M562.25,295.87 C586.02,305.48 610.87,317.51 632,332 652.38,345.97 671.58,365.33 686.9,382.93" class="edge-bg"/><path d="M562.25,295.87 C586.02,305.48 610.87,317.51 632,332 652.38,345.97 671.58,365.33 686.9,382.93" class="edge"/><polygon class="arrow" points="689.47,380.39 693.37,390.59 683.97,385.05"/></g>
+    <g class="gray"><path d="M730.37,462.21 C733.27,472.49 736.53,484.06 739.68,495.24" class="edge-bg"/><path d="M730.37,462.21 C733.27,472.49 736.53,484.06 739.68,495.24" class="edge"/><polygon class="arrow" points="743.05,493.9 742.38,504.79 736.11,495.86"/></g>
+    <g class="gray"><path d="M763.2,585.28 C768.38,606.26 774.89,632.66 780.42,655.05" class="edge-bg"/><path d="M763.2,585.28 C768.38,606.26 774.89,632.66 780.42,655.05" class="edge"/><polygon class="arrow" points="783.88,654.05 782.85,664.91 776.88,655.77"/></g>
+    <g class="gray"><path d="M857.05,745.17 C864.2,750.05 871.31,755.05 878,760 899.62,775.98 922.36,794.38 942.72,811.49" class="edge-bg"/><path d="M857.05,745.17 C864.2,750.05 871.31,755.05 878,760 899.62,775.98 922.36,794.38 942.72,811.49" class="edge"/><polygon class="arrow" points="944.9,808.61 950.44,818.02 940.25,814.12"/><polygon class="arrow" points="855.25,748.3 848.7,739.57 859.26,742.31"/></g>
+    <g class="gray"><path d="M1108.88,927.34 C1149.56,950.09 1195.69,975.88 1232.98,996.73" class="edge-bg"/><path d="M1108.88,927.34 C1149.56,950.09 1195.69,975.88 1232.98,996.73" class="edge"/><polygon class="arrow" points="1234.61,993.51 1241.84,1001.68 1231.09,999.8"/><polygon class="arrow" points="1107.27,930.57 1100.04,922.4 1110.79,924.28"/></g>
+    <g class="gray"><path d="M817.79,737.43 C822,744.53 825.72,752.23 828,760 832.76,776.2 834.49,782.4 828,798 823.81,808.06 817.44,817.44 810.19,825.87" class="edge-bg"/><path d="M817.79,737.43 C822,744.53 825.72,752.23 828,760 832.76,776.2 834.49,782.4 828,798 823.81,808.06 817.44,817.44 810.19,825.87" class="edge"/><polygon class="arrow" points="813.01,828.13 803.33,833.16 807.76,823.19"/></g>
+    <g class="gray"><path d="M836.98,836.11 C888.27,808.99 945,765.17 945,704 945,427 945,427 945,427 945,384.03 958.07,361.68 927,332 878.17,285.35 695.31,271.97 576.51,268.25" class="edge-bg"/><path d="M836.98,836.11 C888.27,808.99 945,765.17 945,704 945,427 945,427 945,427 945,384.03 958.07,361.68 927,332 878.17,285.35 695.31,271.97 576.51,268.25" class="edge"/><polygon class="arrow" points="576.48,271.86 566.29,267.96 576.69,264.65"/></g>
+    <g class="gray"><path d="M423.69,300.35 C388.48,325.16 340.21,359.19 302.57,385.72" class="edge-bg"/><path d="M423.69,300.35 C388.48,325.16 340.21,359.19 302.57,385.72" class="edge"/><polygon class="arrow" points="304.96,388.44 294.47,391.43 300.81,382.55"/></g>
+    <g class="gray"><path d="M752.1,585.15 C747.61,672.92 736.36,892.96 731.41,989.89" class="edge-bg"/><path d="M752.1,585.15 C747.61,672.92 736.36,892.96 731.41,989.89" class="edge"/><polygon class="arrow" points="735.02,989.78 730.9,999.88 727.82,989.41"/></g>
+    <g class="gray"><path d="M750.54,904.99 C746.57,929.33 741.14,962.6 736.72,989.66" class="edge-bg"/><path d="M750.54,904.99 C746.57,929.33 741.14,962.6 736.72,989.66" class="edge"/><polygon class="arrow" points="740.31,990.08 735.09,999.67 733.19,988.92"/></g>
+    <g class="gray"><path d="M662.38,1072.4 C649.04,1078.97 635.1,1085.76 622,1091.99 604.32,1100.41 585.4,1109.21 567.13,1117.61" class="edge-bg"/><path d="M662.38,1072.4 C649.04,1078.97 635.1,1085.76 622,1091.99 604.32,1100.41 585.4,1109.21 567.13,1117.61" class="edge"/><polygon class="arrow" points="568.73,1120.84 557.87,1121.86 565.73,1114.29"/></g>
+    <g class="gray"><path d="M401.42,1200.46 C388.13,1207.22 374.23,1214.01 361,1220 340.97,1229.06 319.37,1238.08 298.37,1246.47" class="edge-bg"/><path d="M401.42,1200.46 C388.13,1207.22 374.23,1214.01 361,1220 340.97,1229.06 319.37,1238.08 298.37,1246.47" class="edge"/><polygon class="arrow" points="299.96,1249.72 289.06,1250.16 297.31,1243.02"/></g>
+    <g class="gray"><path d="M1003.81,920.15 C995.62,971.25 974.76,1049.9 922,1091.99 872.32,1131.63 707.7,1148.69 591.77,1155.9" class="edge-bg"/><path d="M1003.81,920.15 C995.62,971.25 974.76,1049.9 922,1091.99 872.32,1131.63 707.7,1148.69 591.77,1155.9" class="edge"/><polygon class="arrow" points="592.31,1159.48 581.81,1156.5 591.88,1152.28"/></g>
+    <rect fill="var(--cluster)" x="16" y="12" width="313" height="34" rx="8"/><text x="172.5" y="34.6" class="head">Browser (Streamlit + livekit-client)</text>
+    <rect fill="var(--cluster)" x="402.5" y="174" width="137" height="34" rx="8"/><text x="471" y="196.6" class="head">LiveKit room</text>
+    <rect fill="var(--cluster)" x="760.5" y="336" width="237" height="34" rx="8"/><text x="879" y="358.6" class="head">agent.py (LiveKit worker)</text>
+    <g class="ink"><rect class="node" x="135" y="70" width="182" height="68" rx="14"/><circle class="well" cx="166" cy="104" r="20"/><use xlink:href="#i-doc" transform="translate(152.8,90.8) scale(.55)"/><text x="247" y="110" class="main">Microphone</text></g>
+    <g class="green"><rect class="node" x="171" y="394" width="146" height="68" rx="14"/><circle class="well" cx="202" cy="428" r="20"/><use xlink:href="#i-check" transform="translate(188.8,414.8) scale(.55)"/><text x="265" y="434" class="main">Speaker</text></g>
+    <g class="violet"><rect class="node" x="51" y="1252" width="266" height="76" rx="14"/><circle class="well" cx="82" cy="1290" r="20"/><use xlink:href="#i-clock" transform="translate(68.8,1276.8) scale(.55)"/><text x="205" y="1284.5" class="main">Transcript / booking /</text><text x="205" y="1307.5" class="main">latency panels</text></g>
+    <g class="green"><rect class="node" x="380" y="232" width="182" height="68" rx="14"/><circle class="well" cx="411" cy="266" r="20"/><use xlink:href="#i-db" transform="translate(397.8,252.8) scale(.55)"/><text x="492" y="272" class="main">audio tracks</text></g>
+    <g class="green"><rect class="node" x="364.5" y="1124" width="213" height="76" rx="14"/><circle class="well" cx="395.5" cy="1162" r="20"/><use xlink:href="#i-db" transform="translate(382.3,1148.8) scale(.55)"/><text x="492" y="1156.5" class="main">data topic:</text><text x="492" y="1179.5" class="main">voice-telemetry</text></g>
+    <g class="blue"><rect class="node" x="636" y="394" width="170" height="68" rx="14"/><circle class="well" cx="667" cy="428" r="20"/><use xlink:href="#i-stack" transform="translate(653.8,414.8) scale(.55)"/><text x="742" y="434" class="main">Silero VAD</text></g>
+    <g class="green"><rect class="node" x="625" y="509" width="258" height="76" rx="14"/><circle class="well" cx="656" cy="547" r="20"/><use xlink:href="#i-wave" transform="translate(642.8,533.8) scale(.55)"/><text x="775" y="541.5" class="main">Speechmatics Linden</text><text x="775" y="564.5" class="sub">partials + finals</text></g>
+    <g class="violet"><rect class="node" x="680" y="669" width="224" height="68" rx="14"/><circle class="well" cx="711" cy="703" r="20"/><use xlink:href="#i-chip" transform="translate(697.8,689.8) scale(.55)"/><text x="813" y="709" class="main">OpenRouter LLM</text></g>
+    <g class="violet"><rect class="node" x="884.5" y="821" width="249" height="99" rx="14"/><circle class="well" cx="915.5" cy="870.5" r="20"/><use xlink:href="#i-loop" transform="translate(902.3,857.3) scale(.55)"/><text x="1030" y="853.5" class="main">update_reservation</text><text x="1030" y="876.5" class="sub">check_availability</text><text x="1030" y="899.5" class="sub">confirm_reservation</text></g>
+    <g class="green"><rect class="node" x="654" y="836.5" width="204" height="68" rx="14"/><circle class="well" cx="685" cy="870.5" r="20"/><use xlink:href="#i-wave" transform="translate(671.8,857.3) scale(.55)"/><text x="777" y="876.5" class="main">Fish Audio TTS</text></g>
+    <g class="violet"><rect class="node" x="625.5" y="1004" width="207" height="68" rx="14"/><circle class="well" cx="656.5" cy="1038" r="20"/><use xlink:href="#i-clock" transform="translate(643.3,1024.8) scale(.55)"/><text x="750" y="1044" class="main">LatencyTracker</text></g>
+    <g class="green"><rect class="node" x="1173" y="1004" width="264" height="68" rx="14"/><circle class="well" cx="1204" cy="1038" r="20"/><use xlink:href="#i-db" transform="translate(1190.8,1024.8) scale(.55)"/><text x="1326" y="1044" class="main">BookingState + Hotel</text></g>
+    <g class="gray"><rect class="pill" x="781.52" y="612" width="93" height="30" rx="10"/><text x="828.02" y="632.6" class="badge">final turn</text></g>
+    <g class="gray"><rect class="pill" x="746.94" y="764" width="167" height="30" rx="10"/><text x="830.44" y="784.6" class="badge">partial/final events</text></g>
+    <g class="gray"><rect class="pill" x="748.12" y="947" width="140" height="30" rx="10"/><text x="818.12" y="967.6" class="badge">agent speaking</text></g>
+    <g class="gray"><rect class="pill" x="985.2" y="1023" width="141" height="30" rx="10"/><text x="1055.7" y="1043.6" class="badge">booking events</text></g>
+  </g>
+</svg>
